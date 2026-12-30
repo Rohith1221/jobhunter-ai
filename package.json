@@ -1,0 +1,38 @@
+{
+  "name": "jobhunter-ai",
+  "private": true,
+  "packageManager": "pnpm@10.28.2",
+  "scripts": {
+    "dev": "pnpm -r --parallel run dev",
+    "dev:api": "pnpm --filter @jh/api dev",
+    "dev:web": "pnpm --filter @jh/web dev",
+    "dev:worker": "pnpm --filter @jh/worker dev",
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:studio": "prisma studio",
+    "db:seed": "tsx --env-file=.env packages/database/seed.ts",
+    "test": "vitest run",
+    "lint": "biome lint .",
+    "typecheck": "tsc --noEmit && tsc -p apps/web --noEmit"
+  },
+  "prisma": {
+    "schema": "packages/database/schema.prisma"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.3.0",
+    "@types/node": "^22",
+    "playwright-core": "^1.66.1",
+    "prisma": "6.19.2",
+    "tsx": "^4",
+    "typescript": "~5.9.3",
+    "vitest": "^4"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/engines",
+      "prisma",
+      "esbuild",
+      "sharp"
+    ]
+  }
+}

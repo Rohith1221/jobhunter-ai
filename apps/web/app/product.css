@@ -1,0 +1,244 @@
+.home {
+	gap: 22px;
+}
+.home .line {
+	gap: 14px;
+}
+:where(.home .line) p {
+	margin-top: 1px;
+}
+.hero {
+	background: #e4f6f1 url(/trail.svg) right center / auto 100% no-repeat;
+	border-color: #cfe8e2;
+	padding: 34px 36px;
+	isolation: isolate;
+	position: relative;
+	overflow: hidden;
+}
+.hero:before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(90deg, #e4f6f1 28%, transparent 64%);
+	z-index: -1;
+}
+.hero h2 {
+	color: #103f3a;
+	font-size: clamp(23px, 2.2vw, 33px);
+	letter-spacing: -0.045em;
+	line-height: 1.25;
+	margin: 8px 0;
+}
+.hero p {
+	color: #3e615e;
+	max-width: 370px;
+	margin-bottom: 22px;
+	font-size: 15px;
+}
+.hero .label {
+	color: #08695e;
+}
+[data-theme="dark"] .hero {
+	background-color: #153631;
+	border-color: #23504a;
+}
+[data-theme="dark"] .hero:before {
+	background: linear-gradient(90deg, #153631 28%, #0e303550 80%);
+}
+[data-theme="dark"] .hero :is(h2, p, .label) {
+	color: #e9fffa;
+}
+.dashgrid,
+.split {
+	display: grid;
+	grid-template-columns: 1.25fr 1fr;
+	gap: 20px;
+}
+.home .card:not(.hero) {
+	padding: 24px;
+}
+.home .card:has(progress) .line {
+	padding-block: 21px;
+}
+progress {
+	height: 6px;
+	border: none;
+	border-radius: 5px;
+	overflow: hidden;
+	background: var(--hover);
+	accent-color: var(--accent);
+}
+progress::-webkit-progress-bar {
+	background: var(--hover);
+}
+progress::-webkit-progress-value {
+	background: var(--accent);
+}
+.quiet {
+	background: var(--hover);
+	color: var(--muted);
+}
+.greenhouse {
+	background: #dcf6e8;
+	color: #107048;
+}
+.lever {
+	background: #edeafe;
+	color: #6244b8;
+}
+.manual {
+	background: #fff1d9;
+	color: #995602;
+}
+.career {
+	background: #e5efff;
+	color: #285bb2;
+}
+.metrics {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 16px;
+}
+.metrics a + a {
+	border-left: 1px solid var(--line);
+	padding-left: 24px;
+}
+@media (max-width: 920px) {
+	.dashgrid,
+	.split {
+		grid-template-columns: 1fr;
+	}
+	.hero:before {
+		background: linear-gradient(90deg, #e4f6f1 38%, transparent 85%);
+	}
+}
+@media (max-width: 699px) {
+	.home {
+		gap: 16px;
+	}
+	.home .card:not(.hero) {
+		padding: 18px;
+	}
+	.hero {
+		padding: 22px 20px 132px;
+		background-size: auto 175px;
+		background-position: bottom right;
+	}
+	.hero:before {
+		background: linear-gradient(
+			#e4f6f1 0%,
+			#e4f6f1 calc(100% - 173px),
+			transparent calc(100% - 75px)
+		);
+	}
+	[data-theme="dark"] .hero:before {
+		background: linear-gradient(
+			#153631 calc(100% - 176px),
+			#15363155 calc(100% - 80px)
+		);
+	}
+	.hero p {
+		font-size: 14px;
+		margin-bottom: 16px;
+	}
+	.metrics {
+		grid-template-columns: 1fr;
+	}
+	.metrics a {
+		display: flex;
+		justify-content: space-between;
+	}
+	.metrics a + a {
+		border: 0;
+		padding: 0;
+	}
+}
+.navitem small {
+	flex: none;
+	white-space: nowrap;
+}
+.tools select {
+	width: auto;
+}
+.results {
+	display: grid;
+	grid-template-columns: minmax(290px, 2fr) 3fr;
+	gap: 16px;
+}
+.listings,
+.preview {
+	overflow: auto;
+	max-height: calc(100dvh - 290px);
+	min-height: 360px;
+	scrollbar-width: thin;
+	padding: 3px;
+}
+.listing {
+	position: relative;
+	padding: 18px;
+}
+.listing a:after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+.listing button {
+	z-index: 1;
+}
+.listing:hover,
+.chosen {
+	border-color: var(--accent);
+}
+.chosen {
+	box-shadow: 0 0 0 1px var(--accent);
+}
+.icon[aria-pressed="true"] {
+	color: var(--accent);
+}
+.tools .btn {
+	min-height: 44px;
+}
+@media (max-width: 949px) {
+	.results {
+		display: block;
+	}
+	.preview {
+		display: none;
+	}
+	.listings {
+		overflow: visible;
+		max-height: none;
+	}
+	.chosen {
+		box-shadow: none;
+		border-color: var(--line);
+	}
+	.actions {
+		position: sticky;
+		top: 64px;
+		background: var(--panel);
+		padding: 8px 0;
+	}
+}
+@media (max-width: 640px) {
+	.tools {
+		flex-wrap: wrap;
+	}
+	.tools label {
+		flex-basis: 100%;
+	}
+	.tools select {
+		flex: 1;
+	}
+	.actions {
+		top: 58px;
+	}
+	.tag {
+		overflow-wrap: anywhere;
+		max-width: 100%;
+	}
+}
+.sourceChoice:hover {
+	border-color: var(--accent);
+	background: var(--hover);
+}

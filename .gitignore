@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.env*
+!.env.example
+*.tsbuildinfo
+coverage/
+*.log
+next-env.d.ts
+packages/database/generated/
+
+.temp/
+.pnpm-store/
+.npmrc
+
+packages/database/seed.local.ts
+.private/

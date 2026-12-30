@@ -1,0 +1,12 @@
+{
+	"name": "@jh/worker",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"bullmq": "^5",
+		"@jh/shared": "workspace:*"
+	},
+	"scripts": {
+		"dev": "tsx watch --env-file=../../.env src/index.ts"
+	}
+}

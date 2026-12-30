@@ -1,0 +1,16 @@
+{
+	"name": "@jh/api",
+	"private": true,
+	"type": "module",
+	"dependencies": {"@jh/integrations":"workspace:*",
+		"fastify": "^5",
+		"@fastify/rate-limit": "^10",
+		"ioredis": "^5",
+		"@jh/shared": "workspace:*",
+		"@jh/database": "workspace:*"
+	},
+	"scripts": {
+		"dev": "cd ../.. && node --env-file=.env --import tsx apps/api/src/index.ts"
+	}
+}
+

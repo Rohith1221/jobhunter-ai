@@ -1,0 +1,303 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Confidence {
+  OFFICIAL
+  PROFESSIONAL
+  PROVIDER_VERIFIED
+  GUESSED
+  UNKNOWN
+}
+
+enum Stage {
+  DISCOVERED
+  SHORTLISTED
+  CONTACT_IDENTIFIED
+  EMAIL_READY
+  PENDING_REVIEW
+  SENT
+  DELIVERED
+  REPLIED
+  INTERVIEW
+  REJECTED
+  CLOSED
+}
+
+model User {
+  id                           String                  @id @default(uuid()) @db.Uuid
+  createdAt                    DateTime                @default(now())
+  updatedAt                    DateTime                @updatedAt
+  key                          String                  @unique
+  userProfileRecords           UserProfile?
+  resumeRecords                Resume[]
+  jobMatchRecords              JobMatch[]
+  applicationRecords           Application[]
+  automationSettingRecords     AutomationSetting?
+  integrationCredentialRecords IntegrationCredential[]
+  automationLogRecords         AutomationLog[]
+}
+
+model UserProfile {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  userId     String   @unique @db.Uuid
+  user       User     @relation(fields: [userId], references: [id])
+  name       String
+  company    String
+  position   String
+  education  String
+  years      Int
+  roles      String[]
+  locations  String[]
+  workModes  String[]
+  portfolio  String?
+  salary     String?
+  noticeDays Int?
+  skills     Skill[]
+}
+
+model Resume {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id])
+  version    Int
+  storageKey String   @unique
+
+  @@unique([userId, version])
+  @@index([userId])
+}
+
+model Skill {
+  id              String        @id @default(uuid()) @db.Uuid
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  name            String        @unique
+  profiles        UserProfile[]
+  jobSkillRecords JobSkill[]
+}
+
+model Company {
+  normalizedName          String?            @unique
+  id                      String             @id @default(uuid()) @db.Uuid
+  createdAt               DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
+  name                    String
+  domain                  String?            @unique
+  website                 String?
+  careers                 String?
+  sources                 String[]
+  researchedAt            DateTime?
+  jobRecords              Job[]
+  recruiterContactRecords RecruiterContact[]
+}
+
+model Job {
+  details            Json?
+  id                 String        @id @default(uuid()) @db.Uuid
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  companyId          String        @db.Uuid
+  company            Company       @relation(fields: [companyId], references: [id])
+  title              String
+  location           String
+  description        String
+  url                String
+  source             String
+  fingerprint        String        @unique
+  publishedAt        DateTime?
+  lastDiscoveredAt   DateTime      @default(now())
+  active             Boolean       @default(true)
+  jobSkillRecords    JobSkill[]
+  jobMatchRecords    JobMatch[]
+  applicationRecords Application[]
+
+  @@index([active, lastDiscoveredAt])
+  @@index([companyId])
+}
+
+model JobSkill {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  skillId   String   @db.Uuid
+  skill     Skill    @relation(fields: [skillId], references: [id])
+  jobId     String   @db.Uuid
+  job       Job      @relation(fields: [jobId], references: [id])
+  required  Boolean
+
+  @@unique([jobId, skillId])
+  @@index([jobId])
+  @@index([skillId])
+}
+
+model JobMatch {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  jobId      String   @db.Uuid
+  job        Job      @relation(fields: [jobId], references: [id])
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id])
+  score      Int
+  assessment Json
+
+  @@unique([userId, jobId])
+  @@index([userId])
+  @@index([jobId])
+}
+
+model RecruiterContact {
+  id                         String                @id @default(uuid()) @db.Uuid
+  createdAt                  DateTime              @default(now())
+  updatedAt                  DateTime              @updatedAt
+  companyId                  String                @db.Uuid
+  company                    Company               @relation(fields: [companyId], references: [id])
+  name                       String
+  designation                String?
+  email                      String?
+  profileUrl                 String?
+  confidence                 Confidence            @default(UNKNOWN)
+  contactEvidenceRecords     ContactEvidence[]
+  contactVerificationRecords ContactVerification[]
+  outreachRecords            Outreach[]
+
+  @@index([email])
+  @@index([companyId])
+}
+
+model ContactEvidence {
+  id                 String           @id @default(uuid()) @db.Uuid
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  recruiterContactId String           @db.Uuid
+  recruiterContact   RecruiterContact @relation(fields: [recruiterContactId], references: [id])
+  url                String
+  discoveredAt       DateTime
+
+  @@index([recruiterContactId])
+}
+
+model ContactVerification {
+  id                 String           @id @default(uuid()) @db.Uuid
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  recruiterContactId String           @db.Uuid
+  recruiterContact   RecruiterContact @relation(fields: [recruiterContactId], references: [id])
+  verified           Boolean          @default(false)
+  method             String
+
+  @@index([recruiterContactId])
+}
+
+model EmailTemplate {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  name      String   @unique
+  subject   String
+  body      String
+}
+
+model Outreach {
+  id                 String           @id @default(uuid()) @db.Uuid
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  applicationId      String           @db.Uuid
+  application        Application      @relation(fields: [applicationId], references: [id])
+  recruiterContactId String           @db.Uuid
+  recruiterContact   RecruiterContact @relation(fields: [recruiterContactId], references: [id])
+  key                String           @unique
+  subject            String
+  body               String
+  messageId          String?          @unique
+  threadId           String?
+  sentAt             DateTime?
+  emailEventRecords  EmailEvent[]
+
+  @@index([recruiterContactId])
+  @@index([applicationId])
+}
+
+model EmailEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  outreachId String   @db.Uuid
+  outreach   Outreach @relation(fields: [outreachId], references: [id])
+  kind       String
+  externalId String?  @unique
+
+  @@index([outreachId])
+}
+
+model Application {
+  id              String     @id @default(uuid()) @db.Uuid
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  jobId           String     @db.Uuid
+  job             Job        @relation(fields: [jobId], references: [id])
+  userId          String     @db.Uuid
+  user            User       @relation(fields: [userId], references: [id])
+  status          Stage      @default(DISCOVERED)
+  outreachRecords Outreach[]
+
+  @@unique([userId, jobId])
+  @@index([userId])
+  @@index([jobId])
+}
+
+model SuppressionEntry {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  email     String   @unique
+  reason    String
+}
+
+model AutomationSetting {
+  id          String   @id @default(uuid()) @db.Uuid
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  userId      String   @unique @db.Uuid
+  user        User     @relation(fields: [userId], references: [id])
+  enabled     Boolean  @default(false)
+  dailyLimit  Int      @default(5)
+  domainLimit Int      @default(1)
+}
+
+model IntegrationCredential {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id])
+  provider   String
+  ciphertext Bytes
+  keyVersion Int
+
+  @@unique([userId, provider])
+  @@index([userId])
+}
+
+model AutomationLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  outcome   String
+
+  @@index([createdAt])
+  @@index([userId])
+}

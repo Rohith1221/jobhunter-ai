@@ -1,0 +1,6 @@
+{
+	"name": "@jh/ai",
+	"private": true,
+	"type": "module",
+	"dependencies": {}
+}

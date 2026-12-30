@@ -1,0 +1,15 @@
+{
+  "files": {
+    "includes": [
+      "**",
+      "!!**/.next",
+      "!!**/next-env.d.ts",
+      "!!**/node_modules", "!!**/generated", "!!**/.pnpm-store", "!!**/.temp"
+    ]
+  },
+  "linter": {
+    "enabled": true
+  }
+}
+
+
